@@ -8,10 +8,7 @@ A linter for Arabic writing, and a skill that teaches your coding agent to write
 
 `18 rules · one command · zero dependencies · Python 3.8+`
 
-<img alt="tests" src="https://img.shields.io/badge/tests-21%20passing-2ea043">
-<img alt="python" src="https://img.shields.io/badge/python-3.8%2B-3776ab">
-<img alt="deps" src="https://img.shields.io/badge/dependencies-0-lightgrey">
-<img alt="license" src="https://img.shields.io/badge/license-MIT-blue">
+**21 tests · Python 3.8+ · no dependencies · MIT**
 
 </div>
 
