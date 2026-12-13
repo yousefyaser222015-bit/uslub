@@ -1,174 +1,129 @@
-<div align="center">
-
 # uslub · أسلوب
 
-**Arabic copy that doesn't read like a machine.**
+**Catch machine-written Arabic before it reaches your readers.**
 
-A linter for Arabic writing, and a skill that teaches your coding agent to write Arabic like a person.
+An offline Arabic copy linter and writing skill for AI coding agents. It flags translated phrasing, weak style, spelling and punctuation issues—and shows a concrete fix for each one.
 
-`18 rules · one command · zero dependencies · Python 3.8+`
+`18 rules · Python 3.8+ · zero dependencies · no network · MIT`
 
-**21 tests · Python 3.8+ · no dependencies · MIT**
+[Quick demo](#quick-demo) · [Install](#install) · [20 scored rewrites](#20-scored-rewrites) · [العربية](#بالعربي)
 
-</div>
+## Quick demo
 
----
-
-Ask any model for Arabic copy and you get the same text every time: a translated opener, a
-passive built on «تم», an adverb where a number belongs, and two connectors doing the work of
-none. It is grammatical. It is also unmistakably written by a machine, and Arabic readers
-notice in the first line.
+```bash
+git clone https://github.com/yousefyaser222015-bit/uslub
+cd uslub
+printf '%s\n' 'في عالم اليوم، من المهم أن نلاحظ أن التطبيق يلعب دوراً محورياً.' | python3 uslub.py lint -
+```
 
 ```text
-في عالم اليوم، من المهم أن نلاحظ أن اختيار العطر المناسب يلعب دوراً محورياً…
-```
-
-uslub reads the text the way a picky editor does and scores it.
-
-```console
-$ python3 uslub.py lint draft.md
-uslub · 18/100 · يحتاج إعادة كتابة
-14 findings (10 error, 4 warn, 0 info) · 93 Arabic words · 18.6 words/sentence
-
+uslub · 76/100 · جيد
+4 findings (3 error, 1 warn, 0 info) · 12 Arabic words · 12.0 words/sentence
 [error] calque — مقدمة مترجمة
         → احذفها وابدأ بالخبر نفسه.
-        في عالم اليوم، من المهم أن نلاحظ أن التسويق الرقمي يلعب دورا…
-[error] calque — ظرف حشو
-        → احذفه أو ضع رقماً مكانه.
-        …68% منها تحقق نمواً بشكل كبير من خلال المحتوى…
-[error] punct-latin — ترقيم لاتيني داخل نص عربي
-        → استبدل , بـ ،.
-[warn] passive-tamm — مبني للمجهول بـ«تم»
-        → ابدأ بالفاعل والفعل: أجرينا، أطلقنا، حدّثنا.
-[warn] connector-repeat — رابط مكرر 2 مرات: «بالإضافة إلى ذلك»
-        → استخدم رابطاً واحداً واحذف الباقي.
 ```
 
-Every finding names the rule, quotes the text, and gives the fix. No model call, no API key,
-no network.
+No model call or API key: the same input gets the same score on every run. Use the score as a smoke test, then read the findings and decide which edits fit the brief.
 
-## 20 real rewrites, scored
+## Install
 
-Every sample in [`samples/`](samples/) is a before and after of the same brief: an ad, an app
-screen, a cold email, a clinic notice, a return policy. The scores come from the linter itself,
-not from us.
+**CLI** — clone the repo and lint a file:
+
+```bash
+python3 uslub.py lint draft.md
+python3 uslub.py lint draft.md --json        # machine-readable output
+python3 uslub.py rules                       # list all 18 rules
+```
+
+**Agent skill** — teach Claude Code, Codex, Cursor, Antigravity or another agent that reads `SKILL.md` to draft and self-review Arabic copy:
+
+```bash
+npx skills add yousefyaser222015-bit/uslub --skill uslub
+```
+
+Or copy `skills/uslub/` into `~/.claude/skills/uslub/`. Then ask your agent to write the Arabic for a page; the skill helps it choose a register, draft, lint and revise.
+
+## What it catches
+
+| Rule | What it catches |
+|---|---|
+| `calque` | Imported openers and literal translations such as «في عالم اليوم» and «يلعب دوراً محورياً» |
+| `passive-tamm` | «تم إجراء» and similar passive chains where an actor belongs |
+| `connector-repeat` / `through-density` | Repeated connectors and overuse of «من خلال» |
+| `redundant` / `long-sentence` | Repeated meaning and sentences over 35 words |
+| `hamza-wasl` / `misspelling` | Common spelling errors |
+| `punct-latin` / `punct-space-before` / `punct-missing-space` | Latin punctuation and spacing mistakes in Arabic text |
+| `digits-mixed` / `currency-mix` / `percent-mix` | Inconsistent digits, currency and percent signs |
+| `tashkeel-partial` / `tatweel` | Partial diacritics and kashida in digital copy |
+| `dialect-mix` | Dialect markers mixed into formal copy (or vice versa) |
+| `latin-run` | Unisolated English phrases inside Arabic sentences |
+
+## 20 scored rewrites
+
+Each sample in [`samples/`](samples/) shows a before and after for the same brief, from product pages and ads to app screens, support replies and policies. Every rewrite includes a short explanation. Reproduce the scores with `python3 tools/score_samples.py`.
 
 | # | Sample | Register | Before | After |
 |---|---|---|---:|---:|
 | 01 | عطر · product page | فصحى معاصرة | 62 | **97** |
 | 02 | مخبز · Facebook ad | مصري | 65 | **100** |
 | 03 | شاشة فارغة · empty state | فصحى معاصرة | 73 | **100** |
-| 04 | بريد بارد · cold email | فصحى معاصرة | 68 | **97** |
+| 04 | برنامج محاسبة · cold email | فصحى معاصرة | 68 | **97** |
 | 05 | إعلان مؤسس · LinkedIn | فصحى معاصرة | 77 | **97** |
 | 06 | جيم · WhatsApp broadcast | مصري | 63 | **96** |
-| 07 | استرداد · support reply | فصحى معاصرة | 72 | **100** |
+| 07 | استرداد مبلغ · support reply | فصحى معاصرة | 72 | **100** |
 | 08 | وصف طبق · menu | فصحى معاصرة | 73 | **97** |
 | 09 | شقة للإيجار · listing | فصحى معاصرة | 73 | **97** |
-| 10 | وظيفة · job ad | فصحى معاصرة | 72 | **97** |
-| 11 | عيادة · appointment change | فصحى معاصرة | 69 | **97** |
-| 12 | مدرسة · parents' group | مصري | 72 | **100** |
-| 13 | فاتورة · invoice reminder | فصحى معاصرة | 75 | **97** |
-| 14 | رحلة · travel offer | مصري | 73 | **100** |
-| 15 | صيدلية · product | فصحى معاصرة | 70 | **97** |
-| 16 | صفحة هبوط · hero | فصحى معاصرة | 80 | **100** |
-| 17 | إشعار حكومي · notice | فصحى رسمية | 75 | **97** |
-| 18 | يوتيوب · description | مصري | 73 | **97** |
+| 10 | مصمم واجهات · job ad | فصحى معاصرة | 72 | **97** |
+| 11 | تغيير موعد · clinic notice | فصحى معاصرة | 69 | **97** |
+| 12 | لأولياء الأمور · school notice | مصري | 72 | **100** |
+| 13 | بريد · invoice reminder | فصحى معاصرة | 75 | **97** |
+| 14 | رحلة الإسكندرية · travel offer | مصري | 73 | **100** |
+| 15 | صيدلية · product page | فصحى معاصرة | 70 | **97** |
+| 16 | عنوان رئيسي · SaaS page | فصحى معاصرة | 80 | **100** |
+| 17 | إشعار خدمة حكومية · notice | فصحى رسمية | 75 | **97** |
+| 18 | وصف فيديو يوتيوب · description | مصري | 73 | **97** |
 | 19 | جمعية · donation appeal | فصحى معاصرة | 72 | **97** |
-| 20 | استرجاع · policy | فصحى معاصرة | 73 | **97** |
+| 20 | سياسة استرجاع · return policy | فصحى معاصرة | 73 | **97** |
 
-Average: **71.5 → 97.8**. Reproduce with `python3 tools/score_samples.py`.
-
-Each sample ends with a short *why*: what was wrong and what changed. That is the part worth
-reading if you write Arabic for a living.
-
-## Install
-
-**The linter** — nothing to install:
-
-```bash
-git clone https://github.com/yousefyaser222015-bit/uslub
-cd uslub
-python3 uslub.py lint draft.md
-```
-
-**The skill** — for Claude Code, Codex, Cursor, Antigravity or any agent that reads `SKILL.md`:
-
-```bash
-npx skills add yousefyaser222015-bit/uslub --skill uslub
-```
-
-or copy `skills/uslub/` into `~/.claude/skills/uslub/`.
-
-Then ask your agent: *"write the Arabic for this page"*. It picks the register, writes, runs the
-linter, and hands you the text with the score.
-
-## What it checks
-
-| Rule | What it catches |
-|---|---|
-| `calque` | «في عالم اليوم»، «من المهم أن نلاحظ»، «يلعب دوراً محورياً»، «بشكل كبير» |
-| `passive-tamm` | «تم إجراء»، «تم تطوير» where a named actor belongs |
-| `connector-repeat` | the same connector twice in one text |
-| `through-density` | «من خلال» used as glue instead of a verb |
-| `redundant` | «سلفاً مسبقاً»، «حالياً في الوقت الحالي» |
-| `long-sentence` | sentences over 35 words |
-| `hamza-wasl` | «إستخدام»، «إجتماع»، «إنتظار» |
-| `misspelling` | «لاكن»، «بالظبط»، «إنشاء الله» |
-| `punct-latin` | `,` `;` `?` inside Arabic text |
-| `punct-space-before` / `punct-missing-space` | ` ،` and `،بلا مسافة` |
-| `digits-mixed` | ٤٥ and 15 in the same text |
-| `tashkeel-partial` | one word diacritised and the rest not |
-| `dialect-mix` | «مش، عشان، كده» inside a formal text |
-| `currency-mix` / `percent-mix` | EGP and ج.م، `%` and `٪` in one text |
-| `latin-run` | un-isolated English inside an Arabic sentence |
-| `tatweel` | kashida inside words |
-
-`python3 uslub.py rules` prints the full list.
+Across these examples, the linter's average score moves from **71.5 to 97.8**. These are rule-based scores from this tool, not an independent measure of writing quality; read each sample's explanation and judge the Arabic yourself.
 
 ## Use it in CI
+
+Fail a build when Arabic copy scores below your chosen threshold:
 
 ```yaml
 - run: python3 uslub.py lint copy/ar.md --min-score 90
 ```
 
-Exit code is `1` when the score is below `--min-score`, so a translation PR can't quietly land
-machine Arabic.
+The command exits with code `1` below the threshold, so a copy change can be reviewed before it lands.
 
-## What it is not
+This repository's own tests run on Python 3.8 and 3.12 through GitHub Actions. Run them locally with:
 
-- **Not a grammar checker.** It catches tells, not every error. A native reader is still the
-  editor.
-- **Not a translator.** It does not translate and does not judge meaning.
-- **Not semantic.** «بشكل كبير» is flagged wherever it appears, including the rare place it is
-  the right phrase. Read the finding before you obey it.
-- **Rule-based on purpose.** No model, no network, no key, same score every run.
+```bash
+python3 -m unittest discover -s tests
+python3 tools/score_samples.py
+```
 
-## Add a rule
+## What it is—and isn't
 
-1. Write the check as a function in `uslub.py` and add it to `RULES`.
-2. Add one test in `tests/test_uslub.py` that must fire, and one that must not.
-3. `python3 -m unittest discover -s tests`
+- **A linter, not a grammar checker.** It catches known patterns; a native reader still judges grammar, meaning and voice.
+- **Not a translator or semantic model.** It does not translate or understand context. A phrase such as «بشكل كبير» may be right in a particular sentence; inspect the finding.
+- **Rule-based by design.** No model, network, API key or dependencies; results are deterministic.
 
-Rules that fire on correct Arabic are worse than no rule. Every rule ships with the case that
-must stay quiet.
+## Contribute
+
+Have a false positive or a rule to suggest? [Open an issue](https://github.com/yousefyaser222015-bit/uslub/issues) with the smallest example that shows the problem and the result you expected. Please remove private copy before posting. For a new rule, add one test that should trigger and one that should stay quiet, then run the test and sample-score commands above.
 
 ## License
 
-MIT.
-
-<div dir="rtl" align="right">
+MIT. See [`LICENSE`](LICENSE).
 
 ## بالعربي
 
-**أسلوب** أداة تفحص النص العربي وتكشف ما يجعله يبدو مترجماً: «في عالم اليوم»، «من المهم أن
-نلاحظ»، «تم إجراء»، «بشكل كبير»، الروابط المكررة، الفاصلة اللاتينية، خلط الأرقام، واللهجة
-داخل نص فصيح. تعطيك درجة من 100 وإصلاحاً لكل ملاحظة، بلا إنترنت وبلا مفتاح.
-
-وفي `samples/` عشرون نصاً حقيقياً قبل وبعد: إعلان، شاشة تطبيق، بريد بارد، إشعار عيادة، سياسة
-استرجاع. المتوسط انتقل من 71.5 إلى 97.8.
+**أسلوب** مدقّق للنص العربي ومهارة لوكلاء البرمجة؛ يكشف العبارات المترجمة، وحشو الأسلوب، وأخطاء الإملاء والترقيم، ويقترح إصلاحاً لكل ملاحظة. يعمل دون إنترنت أو اعتماديات، ويضم 18 قاعدة و20 مثالاً قبل وبعد.
 
 ```bash
 python3 uslub.py lint نصي.md
 ```
 
-</div>
+الدرجة اختبار أولي وليست حكماً على جودة النص؛ راجع الملاحظات والسياق قبل اعتماد التعديل.

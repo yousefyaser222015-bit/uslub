@@ -112,7 +112,7 @@ class TestOutput(unittest.TestCase):
         out = subprocess.run([sys.executable, os.path.join(ROOT, "uslub.py"),
                               "lint", path, "--min-score", "100"],
                              capture_output=True, text=True)
-        self.assertIn(out.returncode, (0, 1))
+        self.assertEqual(out.returncode, 1, out.stdout + out.stderr)
         self.assertIn("uslub", out.stdout)
 
 
